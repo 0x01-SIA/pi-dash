@@ -1,0 +1,36 @@
+# Python environments and caches
+.venv/
+venv/
+__pycache__/
+*.py[cod]
+.pytest_cache/
+.mypy_cache/
+.ruff_cache/
+.coverage
+htmlcov/
+
+# Build outputs and installers
+/build/
+/dist/
+*.egg-info/
+*.dmg
+*.AppImage
+*.exe
+
+# Local configuration and SSH credentials
+.env
+.env.*
+!.env.example
+devices.json
+known_hosts*
+*.pem
+*.key
+*.ppk
+id_rsa*
+id_ed25519*
+id_ecdsa*
+id_dsa*
+
+# Desktop metadata
+.DS_Store
+Thumbs.db
