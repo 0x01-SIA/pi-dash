@@ -1,6 +1,0 @@
-PySide6-Essentials>=6.8.3,<6.9
-pyqtgraph>=0.13.7,<1
-asyncssh>=2.20,<3
-keyring>=25,<27
-platformdirs>=4,<5
-pyte>=0.8.2,<1
