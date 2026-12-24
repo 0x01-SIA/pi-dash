@@ -28,7 +28,7 @@ class Dashboard(unittest.TestCase):
         app = QApplication.instance() or QApplication([])
         d = config.Device(config.uid(), "Test", "localhost", "pi")
         w = Window([d], QIcon())
-        self.addCleanup(w.worker.close)
+        self.addCleanup(w.shutdown)
         self.addCleanup(w.close)
         w.show()
         for i in range(5):
@@ -62,6 +62,31 @@ class Dashboard(unittest.TestCase):
             self.assertIn("hello", term.toPlainText())
             term.close()
         app.processEvents()
+
+    @patch("pimanager.transport.run", fake)
+    def test_shutdown_stops_pending_refreshes(self):
+        app = QApplication.instance() or QApplication([])
+        d = config.Device(config.uid(), "Test", "localhost", "pi", interval=1)
+        w = Window([d], QIcon())
+        self.addCleanup(w.shutdown)
+        self.addCleanup(w.close)
+        for _ in range(100):
+            QTest.qWait(10)
+            if w.history[d]:
+                break
+        self.assertTrue(w.history[d])
+        timer = w.poll_timers[d]
+        self.assertTrue(timer.isActive())
+        w.timer.start()
+        w.close()
+        w.shutdown()
+        self.assertFalse(timer.isActive())
+        self.assertFalse(w.timer.isActive())
+        self.assertFalse(w.tasks)
+        self.assertTrue(w.worker.loop.is_closed())
+        with patch.object(w, "poll") as poll:
+            QTest.qWait(1200)
+            poll.assert_not_called()
 
     def test_repeated_samples_and_layout(self):
         import time
@@ -97,7 +122,7 @@ class Dashboard(unittest.TestCase):
         with patch("pimanager.transport.run", batch):
             d = config.Device(config.uid(), "pi", "pi", "pi", interval=1)
             w = Window([d], QIcon())
-            self.addCleanup(w.worker.close)
+            self.addCleanup(w.shutdown)
             self.addCleanup(w.close)
             w.resize(850, 610)
             w.show()

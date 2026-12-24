@@ -1,3 +1,4 @@
+import asyncio
 import tempfile
 import unittest
 from pathlib import Path
@@ -48,6 +49,47 @@ class Trust(unittest.IsolatedAsyncioTestCase):
                 )
                 with self.assertRaises(asyncssh.HostKeyNotVerifiable):
                     await ssh.run(d, "true", "test")
+
+    async def test_worker_closes_active_connection(self):
+        host = asyncssh.generate_private_key("ssh-ed25519")
+        started = asyncio.Event()
+        disconnected = asyncio.Event()
+
+        class TrackingServer(Server):
+            def connection_lost(self, exc):
+                disconnected.set()
+
+        async def hold(process):
+            started.set()
+            await process.wait_closed()
+
+        with (
+            tempfile.TemporaryDirectory() as tmp,
+            patch.object(ssh, "KNOWN", Path(tmp) / "known_hosts"),
+        ):
+            async with await asyncssh.listen(
+                "127.0.0.1",
+                0,
+                server_factory=TrackingServer,
+                server_host_keys=[host],
+                process_factory=hold,
+            ) as listener:
+                d = Device(uid(), "test", "127.0.0.1", "pi", listener.get_port())
+                ssh.KNOWN.write_bytes(
+                    f"[127.0.0.1]:{d.port} ".encode() + host.export_public_key()
+                )
+                worker = ssh.Worker()
+                try:
+                    task = worker.submit(ssh.run(d, "hold", "test"), self.fail)
+                    await asyncio.wait_for(started.wait(), 5)
+                    task.cancel()
+                finally:
+                    await asyncio.to_thread(worker.close)
+                await asyncio.wait_for(disconnected.wait(), 5)
+                self.assertTrue(task.cancelled())
+                self.assertFalse(worker.thread.is_alive())
+                self.assertTrue(worker.loop.is_closed())
+                self.assertFalse(asyncio.all_tasks(worker.loop))
 
     async def test_private_key_terminal(self):
         client = asyncssh.generate_private_key("ssh-ed25519")

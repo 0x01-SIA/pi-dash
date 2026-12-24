@@ -22,7 +22,8 @@ class Worker(QObject):
 
     @Slot(object, object)
     def dispatch(self, callback, result):
-        callback(result)
+        if not self.loop.is_closed():
+            callback(result)
 
     def submit(self, coro, callback):
         future = asyncio.run_coroutine_threadsafe(coro, self.loop)
@@ -35,11 +36,17 @@ class Worker(QObject):
         return future
 
     def close(self):
+        if self.loop.is_closed():
+            return
+
         async def shutdown():
             tasks = asyncio.all_tasks() - {asyncio.current_task()}
             for t in tasks:
-                t.cancel()
+                # A second cancellation can interrupt AsyncSSH's wait_closed().
+                if not t.cancelling():
+                    t.cancel()
             await asyncio.gather(*tasks, return_exceptions=True)
+            await self.loop.shutdown_asyncgens()
             await self.loop.shutdown_default_executor()
 
         asyncio.run_coroutine_threadsafe(shutdown(), self.loop).result()

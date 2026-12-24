@@ -239,6 +239,7 @@ class Window(QWidget):
         self.history = {}
         self.status = {}
         self.tasks = {}
+        self.poll_timers = {}
         self.baselines = {}
         self.generation = 0
         self.device = None
@@ -452,9 +453,24 @@ class Window(QWidget):
         self.reset_page()
         self.draw()
 
+    def stop_polling(self, d):
+        timer = self.poll_timers.pop(d)
+        timer.stop()
+        timer.deleteLater()
+        self.tasks.pop(d).cancel()
+
+    def shutdown(self):
+        self.timer.stop()
+        for d in list(self.tasks):
+            self.stop_polling(d)
+        self.worker.close()
+
     def start(self, d):
         if d in self.tasks:
-            self.tasks[d].cancel()
+            self.stop_polling(d)
+        timer = QTimer(self, singleShot=True, interval=d.interval * 1000)
+        timer.timeout.connect(lambda: self.poll(d))
+        self.poll_timers[d] = timer
         self.status[d] = "Connecting…"
         self.history.setdefault(d, [])
         self.poll(d)
@@ -486,10 +502,7 @@ class Window(QWidget):
                     asyncssh.HostKeyNotVerifiable,
                 ),
             ):
-                QTimer.singleShot(
-                    d.interval * 1000,
-                    lambda: self.poll(d) if self.tasks.get(d) is future else None,
-                )
+                self.poll_timers[d].start()
 
         future = self.worker.submit(
             self.fetch(d, self.history[d][-1] if self.history[d] else None), received
@@ -728,7 +741,7 @@ class Window(QWidget):
                 dialog.accept()
             for old in self.devices:
                 if old.id == d.id:
-                    self.tasks.pop(old).cancel()
+                    self.stop_polling(old)
                     self.status.pop(old, None)
                     self.history.pop(old, None)
                     for tab in (3, 4):

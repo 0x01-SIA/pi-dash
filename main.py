@@ -23,7 +23,7 @@ def main():
         return 1
     window = Window(devices, logo)
     window.show()
-    app.aboutToQuit.connect(window.worker.close)
+    app.aboutToQuit.connect(window.shutdown)
     return app.exec()
 
 
