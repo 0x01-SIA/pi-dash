@@ -34,3 +34,63 @@ id_dsa*
 # Desktop metadata
 .DS_Store
 Thumbs.db
+
+# Additional project exclusions
+build/
+dist/
+*.spec
+.build/
+env/
+.venv*/
+*.p12
+*.pfx
+devices.json*
+credentials*.json
+secrets.*
+.aws/
+.ssh/
+.idea/
+.vscode/
+*.swp
+*.iml
+*.xcuserstate
+.coverage*
+*.log
+*.tmp
+!scripts/manager.spec
+
+# macOS Finder, resource forks and volume metadata
+.DS_Store?
+.AppleDouble
+.LSOverride
+Icon?
+._*
+.DocumentRevisions-V100
+.Spotlight-V100
+.TemporaryItems
+.Trashes
+.VolumeIcon.icns
+.com.apple.timemachine.donotpresent
+.fseventsd
+.AppleDB
+.AppleDesktop
+Network Trash Folder
+Temporary Items
+.apdisk
+.localized
+*.icloud
+
+# macOS builds, installers and developer settings
+*.app/
+*.pkg
+*.mpkg
+*.sparseimage
+*.sparsebundle/
+*.dSYM/
+*.xcarchive/
+xcuserdata/
+DerivedData/
+*.mobileprovision
+*.provisionprofile
+*.keychain
+*.keychain-db
