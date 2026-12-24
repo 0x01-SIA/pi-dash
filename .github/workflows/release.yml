@@ -56,7 +56,7 @@ jobs:
         if: runner.os == 'Linux'
         run: |
           sudo apt-get update
-          sudo apt-get install -y binutils desktop-file-utils libgl1 libegl1 libxkbcommon-x11-0 libxcb-cursor0 libxcb-icccm4 libxcb-keysyms1 libxcb-shape0 libxcb-xinerama0 libxcb-xkb1 libdbus-1-3
+          sudo apt-get install -y appstream binutils desktop-file-utils file libfontconfig1 libsm6 libgl1 libegl1 libxkbcommon-x11-0 libxcb-cursor0 libxcb-icccm4 libxcb-keysyms1 libxcb-shape0 libxcb-xinerama0 libxcb-xkb1 libdbus-1-3
       - name: Install dependencies and run tests
         shell: bash
         env:
@@ -94,7 +94,7 @@ jobs:
             printf '%s  appimagetool\n%s  runtime\n' "$tool" "$runtime" | sha256sum -c -
             chmod +x appimagetool
           )
-          export APPIMAGE_EXTRACT_AND_RUN=1 APPIMAGETOOL_RUNTIME_FILE="$RUNNER_TEMP/runtime"
+          export APPIMAGETOOL_RUNTIME_FILE="$RUNNER_TEMP/runtime"
           export PATH="$RUNNER_TEMP:$PATH"
           bash scripts/linux.sh
       - name: Check package and calculate SHA-256

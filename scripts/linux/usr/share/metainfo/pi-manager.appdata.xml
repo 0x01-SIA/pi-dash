@@ -1,0 +1,21 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<component type="desktop-application">
+  <id>lv._0x01.PiManager</id>
+  <metadata_license>MIT</metadata_license>
+  <project_license>MIT</project_license>
+  <name>Pi Manager</name>
+  <developer id="lv._0x01">
+    <name>0x01, SIA</name>
+  </developer>
+  <summary>Monitor and manage Raspberry Pi devices over SSH</summary>
+  <description>
+    <p>Pi Manager displays CPU, memory, temperature and network history for multiple Raspberry Pi devices. It connects over SSH without requiring a monitoring agent on the device.</p>
+    <p>Inspect processes and system services, view recent logs and open an interactive terminal using the saved connection profile.</p>
+  </description>
+  <launchable type="desktop-id">pi-manager.desktop</launchable>
+  <url type="homepage">https://github.com/0x01-SIA/pi-dash</url>
+  <url type="bugtracker">https://github.com/0x01-SIA/pi-dash/issues</url>
+  <releases>
+    <release version="0.4.2" date="2026-12-24"/>
+  </releases>
+</component>

@@ -2,7 +2,7 @@
 
 Use a native Python installation matching the target architecture. Follow the [source setup](../README.md#quick-start-from-source) through dependency installation. Run the following commands from the repository root with the virtual environment active.
 
-On Linux, install the Qt platform libraries for X11 or Wayland, including libxcb-cursor for XCB. On macOS, synced folders may hide Qt plugins. If Qt cannot find an installed plugin, recreate the virtual environment outside the synced folder.
+On Linux, install the Qt platform libraries for X11 or Wayland, including libfontconfig1, libsm6 and libxcb-cursor0 for XCB. On macOS, synced folders may hide Qt plugins. If Qt cannot find an installed plugin, recreate the virtual environment outside the synced folder.
 
 ## Automated releases
 
@@ -32,9 +32,17 @@ Install build dependencies in the activated environment with `python -m pip inst
 | --- | --- | --- | --- |
 | macOS ARM64 or Intel x86_64 | Apple Command Line Tools, codesign and hdiutil | `scripts/macos.sh` | `PiManager-0.4.2-<arch>.dmg` |
 | Windows x86_64 | Inno Setup 6.3+ with ISCC.exe on PATH | `.\scripts\windows.ps1` | `PiManager-0.4.2-x86_64-Setup.exe` |
-| Linux x86_64 or ARM64 | Bash, binutils, native appimagetool on PATH, FUSE if needed | `scripts/linux.sh` | `PiManager-0.4.2-<x86_64 or aarch64>.AppImage` |
+| Linux x86_64 or ARM64 | Bash, binutils, file, desktop-file-utils, appstream and native appimagetool on PATH | `scripts/linux.sh` | `PiManager-0.4.2-<x86_64 or aarch64>.AppImage` |
 
 On macOS, drag Pi Manager to Applications. The staged bundle is ad-hoc signed and verified before image creation. It is not notarized. Windows builds a per-user installer without a publisher signature. On Linux, build on the oldest compatible distribution you intend to support and mark the resulting AppImage executable. The host provides glibc and desktop integration. Packaging scripts do not cross-compile or publish releases.
+
+### Linux package validation
+
+Use Ubuntu 24.04 on x86_64 or aarch64 to match CI. The script runs appimagetool in extract-and-run mode without FUSE. Set `APPIMAGETOOL_RUNTIME_FILE` to a matching local runtime to avoid an automatic download.
+
+The private staging directory contains a separate AppDir with mode `0755`. The script validates the desktop entry and runs `appstreamcli validate-tree` with the reverse-DNS component filename. It then installs the same XML as `usr/share/metainfo/pi-manager.appdata.xml` and validates that file directly. These checks replace appimagetool’s duplicate tree validation, which rejects the desktop basename on Ubuntu 24.04.
+
+Before moving the AppImage to `dist/`, the script checks its ELF architecture and extracts it without mounting. It checks executable permissions and compares the embedded launcher, program, desktop entry, icon and metadata with the staged files. A failed check stops the job before upload.
 
 ## Cleanup
 
