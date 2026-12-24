@@ -4,7 +4,7 @@
 
 Pi Manager is a desktop application for monitoring and managing Raspberry Pi devices over SSH. No agent is required on the Pi.
 
-![Pi Manager dashboard showing device metrics](docs/light.png)
+![Pi Manager dashboard showing device metrics](docs/pi-manager.png)
 
 ## Features
 
@@ -20,13 +20,15 @@ Pi Manager is a desktop application for monitoring and managing Raspberry Pi dev
 
 ## Download and install
 
-Open **Releases** on the GitHub repository and download the package for your operating system and architecture. If no package is available, run from source.
+Download the matching package from [GitHub Releases](https://github.com/0x01-SIA/pi-dash/releases). If your platform has no published package, [run from source](#quick-start-from-source).
 
-| Platform | Installation |
+| Platform | Package and installation |
 | --- | --- |
-| macOS | Open the DMG and drag Pi Manager to Applications. The app is ad-hoc signed and unnotarized. |
-| Windows | Run the unsigned per-user setup executable. |
-| Linux | Enable execution in the AppImage file properties, then launch it. |
+| macOS | Choose `arm64.dmg` for Apple Silicon or `x86_64.dmg` for Intel. Open the image and drag Pi Manager to Applications. The app is ad-hoc signed and unnotarized. |
+| Windows x86_64 | Run the unsigned `x86_64-Setup.exe` installer for your user account. |
+| Linux | Choose `x86_64.AppImage` or `aarch64.AppImage`. Enable execution in file properties and launch it. Use a graphical desktop with glibc 2.39 or newer. |
+
+Before opening the package, compare its SHA-256 digest with the matching entry in `PiManager-0.4.2-SHA256SUMS.txt`. Use `shasum -a 256` on macOS, `Get-FileHash` in PowerShell or `sha256sum` on Linux followed by the filename.
 
 Choose **Add device**, enter the SSH connection details and select **Test connection**. Verify the host fingerprint before accepting it, then save the profile.
 

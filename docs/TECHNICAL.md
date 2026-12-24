@@ -21,6 +21,22 @@ Install the Python packages on the desktop running Pi Manager. The Pi needs SSH 
 
 [requirements-build.txt](../requirements-build.txt) includes the runtime packages and adds PyInstaller (`>=6.12,<7`) for packaging and Pillow (`>=11,<14`) for icon generation.
 
+## Release targets
+
+The [release workflow](../.github/workflows/release.yml) uses native Python 3.12 and binary wheels. Each job checks the interpreter architecture, validates dependencies with `pip check` and runs the test suite with Qt’s offscreen plugin before packaging.
+
+| GitHub runner | Architecture | Package suffix |
+| --- | --- | --- |
+| `macos-15` | ARM64 | `arm64.dmg` |
+| `macos-15-intel` | x86_64 | `x86_64.dmg` |
+| `windows-2025` | x86_64 | `x86_64-Setup.exe` |
+| `ubuntu-24.04` | x86_64 | `x86_64.AppImage` |
+| `ubuntu-24.04-arm` | ARM64 | `aarch64.AppImage` |
+
+[PySide6 Essentials 6.8.3](https://pypi.org/project/PySide6-Essentials/6.8.3/#files) provides a universal macOS wheel, Windows x64 wheel and Linux wheels targeting glibc 2.28 on x86_64 and 2.39 on ARM64. Both Linux builds use Ubuntu 24.04. AppImages rely on host glibc and desktop libraries. Compatibility with older distributions is unverified.
+
+See [Building Pi Manager](BUILDING.md#automated-releases) for publication controls and checksum verification.
+
 ## Dashboard metrics
 
 History windows span 1, 5, 15 or 60 minutes. CPU and network rates require two samples. An ellipsis indicates a pending measurement. Unavailable readings show N/A.
